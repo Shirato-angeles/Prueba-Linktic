@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+/* assets/css/main.css */
+.font-display { font-family: 'Syne', sans-serif; }
+body { font-family: 'DM Sans', sans-serif; }
+
+/* Skeleton pulse personalizado */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.animate-pulse { animation: pulse 1.8s ease-in-out infinite; }

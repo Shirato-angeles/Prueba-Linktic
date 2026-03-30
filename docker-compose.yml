@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # --- BASES DE DATOS ---
+  db-products:
+    image: postgres:15
+    container_name: db-products
+    environment:
+      POSTGRES_DB: products_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+   # volumes:
+    #- ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+
+  db-inventory:
+    image: postgres:15
+    container_name: db-inventory
+    environment:
+      POSTGRES_DB: inventory_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    #volumes:
+     # - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5433:5432"
+
+  # --- MICROSERVICIOS ---
+  products-service:
+    build:
+      context: ./products-service-main
+      dockerfile: Dockerfile
+    container_name: products-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db-products
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db-products:5432/products_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SERVER_PORT=8080
+
+  inventory-service:
+    build:
+      context: ./inventory-service-main
+    container_name: inventory-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - db-inventory
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db-inventory:5432/inventory_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SERVER_PORT=8081
+      - PRODUCTS_SERVICE_URL=http://products-service:8080
+      - TECHSTORE_API_KEY=my-secret-api-key-2026
